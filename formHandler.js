@@ -27,6 +27,7 @@ export async function handleFormSubmission() {
     rosterData,
     directPrerequisiteData,
     indirectPrerequisiteData,
+    indirectParseFailed,
   } = getState();
 
   const submissionAction = evaluateSubmissionState({
@@ -37,6 +38,7 @@ export async function handleFormSubmission() {
     indirectAccepted: Boolean(indirectPrerequisiteData),
     indirectTextPresent:
       indirectPrerequisiteTextbox.value.trim().length > 0,
+    indirectParseFailed: Boolean(indirectParseFailed),
   });
 
   switch (submissionAction) {
@@ -101,7 +103,7 @@ export async function handleFormSubmission() {
         code: 'INDIRECT_PARSE_REQUIRED',
       });
       await showDialog(
-        'Indirect Prerequisite Checker data was pasted but did not process successfully.<br><br>Please review the pasted data before continuing.'
+        'Indirect Prerequisite Checker data was pasted but did not process successfully.<br><br>Please paste valid Indirect Prerequisite Checker data, or click Reset Indirect Evidence (or uncheck Include Indirect Evidence) to continue without it.'
       );
       return;
 

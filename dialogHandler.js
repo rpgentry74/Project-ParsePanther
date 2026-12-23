@@ -21,11 +21,13 @@ export function showChoiceDialog(
         ? document.activeElement
         : null;
 
+    const overlay = document.createElement('div');
     const dialog = document.createElement('div');
     const messageElement = document.createElement('p');
     const dialogId = `student-prerequisite-dialog-${++dialogSequence}`;
     const messageId = `${dialogId}-message`;
 
+    overlay.className = 'dialog-overlay';
     dialog.className = 'dialog';
     dialog.id = dialogId;
     dialog.setAttribute('role', 'dialog');
@@ -50,14 +52,15 @@ export function showChoiceDialog(
       return { button, value: choice.value };
     });
 
-    document.body.appendChild(dialog);
+    overlay.appendChild(dialog);
+    document.body.appendChild(overlay);
 
     function closeDialog(value = escapeValue) {
-      if (!dialog.isConnected) {
+      if (!overlay.isConnected) {
         return;
       }
 
-      dialog.remove();
+      overlay.remove();
       document.removeEventListener('keydown', handleKeydown);
 
       if (closeActiveDialog === closeDialog) {

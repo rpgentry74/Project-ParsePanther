@@ -3,12 +3,40 @@ import { getState } from './state.js';
 import { formatPrerequisiteDisplayName } from './prerequisiteDataUtils.js';
 import { buildResultsModel } from './resultsModel.js';
 import { recordDiagnostic } from './diagnostics.js';
+import { showDialog } from './dialogHandler.js';
 
-export function generateSpreadsheetFile(format) {
+export function syncDownloadControls() {
+  const formatSelect = document.getElementById('formatSelect');
+  const downloadButton = document.getElementById('downloadBtn');
+  const downloadHelp = document.getElementById('downloadHelp');
+  const format = formatSelect?.value || '';
+
+  if (downloadButton) {
+    downloadButton.disabled = !format;
+  }
+
+  if (!downloadHelp) {
+    return;
+  }
+
+  if (!format) {
+    downloadHelp.textContent = 'Select XLSX, CSV, or ODS to enable Download.';
+  } else if (format === 'csv') {
+    downloadHelp.textContent =
+      'Ready to download as CSV. Note: Excel may remove leading zeros from Student IDs in CSV files; use XLSX to keep them.';
+  } else {
+    downloadHelp.textContent = `Ready to download as ${format.toUpperCase()}.`;
+  }
+}
+
+export async function generateSpreadsheetFile(format) {
   if (!format) {
     recordDiagnostic('export-blocked', {
       code: 'FORMAT_REQUIRED',
     });
+    await showDialog(
+      'Please select a file format (XLSX, CSV, or ODS) before downloading.'
+    );
     return;
   }
 
@@ -25,6 +53,9 @@ export function generateSpreadsheetFile(format) {
       code: 'DATA_REQUIRED',
     });
     console.error('Invalid roster data or prerequisite data.');
+    await showDialog(
+      'Please process valid Class Roster and prerequisite data before downloading results.'
+    );
     return;
   }
 
@@ -110,7 +141,7 @@ export function generateSpreadsheetFile(format) {
       break;
     case 'csv':
       fileExtension = 'csv';
-      mimeType = 'text/csv';
+      mimeType = 'text/csv;charset=utf-8';
       break;
     case 'ods':
       fileExtension = 'ods';
@@ -121,17 +152,20 @@ export function generateSpreadsheetFile(format) {
         code: 'INVALID_FORMAT',
       });
       console.error('Invalid format specified.');
+      await showDialog(
+        'The selected download format is not supported. Please choose XLSX, CSV, or ODS.'
+      );
       return;
   }
 
   const fileData = XLSX.write(workbook, {
-    type: 'binary',
+    type: 'array',
     bookType: fileExtension,
   });
 
-  const blob = new Blob([s2ab(fileData)], { type: mimeType });
+  const blob = new Blob([fileData], { type: mimeType });
 
-  const courseName = rosterData.course.replace(/[^a-zA-Z0-9]/g, '_');
+  const courseName = (rosterData.course || 'Course').replace(/[^a-zA-Z0-9]/g, '_');
   const lectureNumber = rosterData.lecNum || 'N/A';
   const labNumber = rosterData.labNum || 'N/A';
   const currentDate = new Date()
@@ -144,15 +178,25 @@ export function generateSpreadsheetFile(format) {
 
   saveAs(blob, fileName);
   recordDiagnostic('export-generated', { format });
+
+  const downloadHelp = document.getElementById('downloadHelp');
+
+  if (downloadHelp) {
+    downloadHelp.textContent = `Downloaded ${format.toUpperCase()} file.`;
+  }
 }
 
 export function generateSelectedSpreadsheetFile() {
   const formatSelect = document.getElementById('formatSelect');
-  generateSpreadsheetFile(formatSelect.value);
+  return generateSpreadsheetFile(formatSelect?.value || '');
 }
 
 export function initializeSpreadsheetDownload() {
   const downloadButton = document.getElementById('downloadBtn');
+  const formatSelect = document.getElementById('formatSelect');
+
+  formatSelect?.addEventListener('change', syncDownloadControls);
+  syncDownloadControls();
 
   if (!downloadButton) {
     return;
@@ -162,15 +206,4 @@ export function initializeSpreadsheetDownload() {
     'click',
     generateSelectedSpreadsheetFile
   );
-}
-
-function s2ab(s) {
-  const buf = new ArrayBuffer(s.length);
-  const view = new Uint8Array(buf);
-
-  for (let i = 0; i < s.length; i++) {
-    view[i] = s.charCodeAt(i) & 0xff;
-  }
-
-  return buf;
 }

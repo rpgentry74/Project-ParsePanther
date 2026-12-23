@@ -3,7 +3,7 @@
   "name": "LRCCD Student Prerequisite Analyzer",
   "icons": [
     {
-      "src": "img/icons/icons-512.png",
+      "src": "img/icons/icons-192.png",
       "type": "image/png",
       "sizes": "192x192"
     },

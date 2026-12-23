@@ -5,15 +5,15 @@ import { APP_VERSION, IS_DEVELOPMENT } from './appConfig.js';
 const REMIND_ME_LATER_DAYS = 7;
 const ENABLE_NOTIFICATIONS = true;
 const MESSAGE_HEADER = IS_DEVELOPMENT
-  ? '<strong>Version 3 development status:</strong>'
-  : '<strong>Version 3:</strong>';
+  ? `<strong>Version ${APP_VERSION.replace(/-dev$/, '')} development status:</strong>`
+  : `<strong>Version ${APP_VERSION}:</strong>`;
 
 const messages = [
   {
     id: `version-${APP_VERSION}`,
     text: IS_DEVELOPMENT
       ? 'This is the Version 3 development build of the LRCCD Student Prerequisite Analyzer. The redesigned results make it easier to see who has completed the prerequisites, who is missing prerequisites, and how Indirect Evidence affects a student\'s status. Student details, editable Copy Message tools, and Support Diagnostics are also included. Final release testing is underway. If a result looks unexpected, use Support Diagnostics when contacting support before relying on the output.'
-      : 'Version 3 of the LRCCD Student Prerequisite Analyzer is now available. Results now make it easier to see who has completed the prerequisites, who is missing prerequisites, and how Indirect Evidence affects a student\'s status. Student details, editable Copy Message tools, and Support Diagnostics are also included.',
+      : 'Version 3.0.1 of the LRCCD Student Prerequisite Analyzer is now available. This bug-fix release strengthens fail-closed handling when Indirect Prerequisite Checker data fails to parse, improves the Download Results controls and modal dialog overlays, and makes prerequisite parsing more resilient to minor LRCCD heading changes. See About \u2192 Version 3 for full release notes.',
   },
 ];
 

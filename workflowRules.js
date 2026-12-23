@@ -16,7 +16,8 @@ export function evaluateSubmissionState({
   rosterAccepted,
   prerequisiteAccepted,
   indirectAccepted,
-  indirectTextPresent,
+  indirectTextPresent = false,
+  indirectParseFailed = false,
 }) {
   if (!prerequisiteSelected && !indirectSelected) {
     return SUBMISSION_ACTIONS.NO_CHECKS_SELECTED;
@@ -30,16 +31,16 @@ export function evaluateSubmissionState({
     return SUBMISSION_ACTIONS.PREREQUISITE_REQUIRED;
   }
 
-  if (indirectSelected && !indirectTextPresent) {
+  if (indirectSelected && !indirectAccepted) {
+    if (indirectTextPresent || indirectParseFailed) {
+      return SUBMISSION_ACTIONS.INDIRECT_REQUIRES_REVIEW;
+    }
+
     if (prerequisiteSelected && prerequisiteAccepted) {
       return SUBMISSION_ACTIONS.INDIRECT_EMPTY_CAN_CONTINUE;
     }
 
     return SUBMISSION_ACTIONS.INDIRECT_EMPTY_ONLY;
-  }
-
-  if (indirectSelected && !indirectAccepted) {
-    return SUBMISSION_ACTIONS.INDIRECT_REQUIRES_REVIEW;
   }
 
   return SUBMISSION_ACTIONS.READY;

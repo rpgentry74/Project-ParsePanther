@@ -153,6 +153,38 @@ A heading format ParsePanther does not recognize
 Alpha\tAlex\t0123456\tFall 2025\t@ SCC
 `;
 
+const adminColonlessHeadingSample = `Admin Class List
+Prerequisite Checker
+Course:
+HVAC 364: Electrical Controls
+Professor:
+Doe, Jane
+Meetings:
+  \t 1:00 am - 1:00 am \t Online 000 \t LEC (18489)
+ Th \t 6:00 pm - 9:05 pm \t Lab 116 \t LAB (18490)
+HVAC 364 Prerequisite Courses Completed Within Los Rios
+HVAC 256 (formerly MET 256)
+Last Name\tFirst Name\tStudent ID\tTerm Completed\tCollege
+Alpha\tAlex\t0123456\tFall 2025\t@ SCC
+STAT C1000 (formerly STAT 300)
+Last Name\tFirst Name\tStudent ID\tTerm Completed\tCollege
+Beta\tBailey\t2234567\tSpring 2026\t@ SCC
+Fall 2026
+`;
+
+const facultyTitleCaseTrailingLineSample = `Prerequisite Checker
+Professor:\t \tDoe, Jane
+Course:\t \tHVAC 364: Electrical Controls
+Meetings:\t \t
+ \t1:00 am-\t1:00 am\t \tRoom Online 000 (LEC - 18489)
+Th\t \t6:00 pm-\t9:05 pm\t \tRoom Lab 116 (LAB - 18490)
+Prerequisite Checking Overview
+PREREQUISITE COURSES COMPLETED WITHIN LOS RIOS
+HVAC 256 (formerly MET 256)
+Alpha\tAlex\t0123456\tFall 2025\t@ SCC
+Fall 2026
+`;
+
 function assertEqual(actual, expected, message) {
   if (actual !== expected) {
     throw new Error(`${message}: expected "${expected}", received "${actual}"`);
@@ -354,6 +386,57 @@ function runUnknownFormatFailClosedTest() {
   );
 }
 
+function runAdminColonlessHeadingTest() {
+  assertEqual(
+    detectDirectPrerequisiteVariant(adminColonlessHeadingSample),
+    'admin',
+    'Admin colon-less direct prerequisite detection failed'
+  );
+
+  const result = parseDirectPrerequisiteText(adminColonlessHeadingSample);
+
+  assert(result.ok, result.message || 'Admin colon-less direct prerequisite parsing failed');
+  assertEqual(
+    result.data.prerequisiteCourses['HVAC 256'][0],
+    '0123456',
+    'Admin colon-less course student ID was not preserved'
+  );
+  assertEqual(
+    result.data.courseAliases['HVAC 256'][0],
+    'MET 256',
+    'Admin colon-less former-course alias was not captured'
+  );
+  assertEqual(
+    result.data.prerequisiteCourses['STAT C1000'][0],
+    '2234567',
+    'Admin colon-less CCN course student ID was not preserved'
+  );
+  assertEqual(
+    result.data.courseAliases['STAT C1000'][0],
+    'STAT 300',
+    'Admin colon-less CCN former-course alias was not captured'
+  );
+  assert(
+    !Object.prototype.hasOwnProperty.call(result.data.prerequisiteCourses, 'FALL 2026'),
+    'Title Case standalone line must not be treated as an Admin course header'
+  );
+}
+
+function runFacultyTitleCaseLineIgnoredTest() {
+  const result = parseDirectPrerequisiteText(facultyTitleCaseTrailingLineSample);
+
+  assert(result.ok, result.message || 'Faculty direct parse with trailing Title Case line failed');
+  assertEqual(
+    result.data.prerequisiteCourses['HVAC 256'][0],
+    '0123456',
+    'Faculty direct student ID was not preserved'
+  );
+  assert(
+    !Object.prototype.hasOwnProperty.call(result.data.prerequisiteCourses, 'FALL 2026'),
+    'Title Case standalone line must not be treated as a Faculty course header'
+  );
+}
+
 const output = document.getElementById('testResults');
 
 try {
@@ -366,6 +449,8 @@ try {
   runAdminNoPrerequisitesTest();
   runUnrecognizedHeadingFailClosedTest();
   runUnknownFormatFailClosedTest();
+  runAdminColonlessHeadingTest();
+  runFacultyTitleCaseLineIgnoredTest();
 
   output.textContent = 'All direct prerequisite parser tests passed.';
   output.dataset.status = 'passed';

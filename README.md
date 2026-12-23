@@ -4,7 +4,7 @@ ParsePanther is a client-side web application for Los Rios Community College Dis
 
 ## Release status
 
-Version 3.0.0 is the current production release. The `main` branch is the production branch. Parser and feature changes should be developed and regression-tested on a separate branch before being merged into `main`.
+Version 3.0.1 is the current production release. The `main` branch is the production branch. Parser and feature changes should be developed and regression-tested on a separate branch before being merged into `main`.
 
 ## Privacy
 
@@ -62,7 +62,7 @@ Faculty/Admin parser modules remain separate even where small helper patterns ar
 
 Sanitized regression fixtures are stored under `tests/`. They preserve LRCCD clipboard structure without committing real student information.
 
-Open `tests/index.html` through the same web server used for the application to run all parser suites together.
+Open `tests/index.html` through the same web server used for the application to run all parser suites together, or run `node tests/runTests.mjs` from the command line to execute all regression suites plus manifest and service-worker asset checks.
 
 Regression coverage includes:
 
@@ -83,6 +83,7 @@ Regression coverage includes:
 - empty-Indirect and other submission workflow decisions
 - diagnostics privacy allowlisting
 - wide-table overflow and horizontal-scroll state
+- row status coloring, modal dialog overlays, download control states, and cleared-failed Indirect paste handling
 
 When LRCCD changes a page format, add a sanitized example as a regression case before or alongside the parser fix.
 

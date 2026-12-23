@@ -1,5 +1,10 @@
 // resetHandler.js
-import { resetState, setDirectPrerequisiteData, setIndirectPrerequisiteData } from './state.js';
+import {
+  resetState,
+  setDirectPrerequisiteData,
+  setIndirectPrerequisiteData,
+  setIndirectParseFailed,
+} from './state.js';
 import { updateStatusIndicator } from './statusIndicator.js';
 import { recordDiagnostic, setDiagnosticState } from './diagnostics.js';
 import { destroyWideTableSupport } from './wideTableSupport.js';
@@ -71,6 +76,7 @@ export function invalidateForIndirectPrerequisitePaste() {
     outputGenerated: false,
   });
   setIndirectPrerequisiteData(null);
+  setIndirectParseFailed(false);
   updateStatusIndicator('indirectPrerequisiteStatus', 'Processing pasted data...', 'default');
   clearGeneratedOutput();
 }
@@ -122,6 +128,7 @@ export function handleIndirectPrerequisiteReset() {
   resetTextarea('indirectPrerequisiteData');
   updateStatusIndicator('indirectPrerequisiteStatus', 'No data processed yet.', 'default');
   setIndirectPrerequisiteData(null);
+  setIndirectParseFailed(false);
   clearGeneratedOutput();
 }
 

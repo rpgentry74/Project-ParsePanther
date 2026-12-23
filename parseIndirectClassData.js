@@ -1,5 +1,9 @@
 // parseIndirectClassData.js
-import { getState, setIndirectPrerequisiteData } from './state.js';
+import {
+  getState,
+  setIndirectPrerequisiteData,
+  setIndirectParseFailed,
+} from './state.js';
 import { showDialog } from './dialogHandler.js';
 import { updateStatusIndicator } from './statusIndicator.js';
 import { parseIndirectPrerequisiteText } from './indirectPrerequisiteParser.js';
@@ -52,6 +56,7 @@ export async function parseIndirectClassData() {
 
   if (!result.ok) {
     setIndirectPrerequisiteData(null);
+    setIndirectParseFailed(result.code !== 'EMPTY_INDIRECT_PREREQUISITE');
     setDiagnosticState({
       indirectAccepted: false,
       indirectVariant: null,
@@ -80,6 +85,7 @@ export async function parseIndirectClassData() {
 
   if (!rosterData) {
     setIndirectPrerequisiteData(null);
+    setIndirectParseFailed(false);
     setDiagnosticState({
       indirectAccepted: false,
       indirectVariant: null,
@@ -107,6 +113,7 @@ export async function parseIndirectClassData() {
 
   if (!classContextMatches(parsed, rosterData)) {
     setIndirectPrerequisiteData(null);
+    setIndirectParseFailed(true);
     setDiagnosticState({
       indirectAccepted: false,
       indirectVariant: null,
@@ -136,6 +143,7 @@ export async function parseIndirectClassData() {
   }
 
   setIndirectPrerequisiteData(parsed);
+  setIndirectParseFailed(false);
   setDiagnosticState({
     indirectAccepted: true,
     indirectVariant: parsed.variant,

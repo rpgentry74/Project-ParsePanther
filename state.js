@@ -4,6 +4,7 @@ function createInitialState() {
     rosterData: null,
     directPrerequisiteData: null,
     indirectPrerequisiteData: null,
+    indirectParseFailed: false,
   };
 }
 
@@ -31,4 +32,11 @@ export function setDirectPrerequisiteData(data) {
 
 export function setIndirectPrerequisiteData(data) {
   state.indirectPrerequisiteData = data;
+  if (data) {
+    state.indirectParseFailed = false;
+  }
+}
+
+export function setIndirectParseFailed(failed) {
+  state.indirectParseFailed = Boolean(failed);
 }

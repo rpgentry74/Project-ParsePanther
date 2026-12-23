@@ -3,6 +3,7 @@ import { parseIndirectClassData } from './parseIndirectClassData.js';
 import { invalidateForIndirectPrerequisitePaste } from './resetHandler.js';
 import { showDialog } from './dialogHandler.js';
 import { recordDiagnostic } from './diagnostics.js';
+import { setIndirectParseFailed } from './state.js';
 
 export function handleIndirectPrerequisiteDataPaste() {
   const textbox = document.getElementById('indirectPrerequisiteData');
@@ -18,6 +19,7 @@ export function handleIndirectPrerequisiteDataPaste() {
     try {
       await parseIndirectClassData();
     } catch (error) {
+      setIndirectParseFailed(pastedText.trim().length > 0);
       recordDiagnostic('unexpected-application-error', {
         code: 'INDIRECT_PASTE_HANDLER',
         source: 'indirectPrerequisiteDataHandler.js',

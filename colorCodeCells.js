@@ -14,17 +14,12 @@ export function colorCodeCells(row) {
     'some-courses-taken'
   );
 
-  cells[0]?.classList.add('student-info');
-  cells[1]?.classList.add('student-info');
-
-  if (totalCourses <= 0) {
-    cells[0]?.classList.remove('student-info');
-    cells[1]?.classList.remove('student-info');
-    return;
-  }
-
   cells[0]?.classList.remove('student-info');
   cells[1]?.classList.remove('student-info');
+
+  if (totalCourses <= 0) {
+    return;
+  }
 
   if (takenCourses === 0) {
     row.classList.add('no-courses-taken');

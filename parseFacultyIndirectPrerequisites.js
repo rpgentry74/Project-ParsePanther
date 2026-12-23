@@ -126,7 +126,7 @@ function parsePrerequisiteSections(lines) {
   }
 
   const courseHeaderPattern =
-    /^([A-Z]{2,5}\s+[A-Z]?\d{3,4}[A-Z]?)(?:\s+\(formerly\s+([^)]+)\))?\s*:\s*$/i;
+    /^([A-Z]{2,5}\s+[A-Z]?\d{3,4}[A-Z]?)(?:\s+\((?:formerly|Formerly|FORMERLY)\s+([^)]+)\))?\s*:?\s*$/;
 
   const prerequisiteCourses = {};
   const courseAliases = {};

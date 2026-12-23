@@ -208,16 +208,17 @@
             <div>
               <p class="card-kicker">Export</p>
               <h3>Download Results</h3>
+              <p id="downloadHelp" class="download-help" role="status" aria-live="polite">Select XLSX, CSV, or ODS to enable Download.</p>
             </div>
             <div class="download-controls">
               <label class="sr-only" for="formatSelect">Select spreadsheet format</label>
-              <select id="formatSelect">
+              <select id="formatSelect" aria-describedby="downloadHelp">
                 <option value="">Pick a format</option>
                 <option value="xlsx">XLSX</option>
                 <option value="csv">CSV</option>
                 <option value="ods">ODS</option>
               </select>
-              <button id="downloadBtn" type="button" class="buttonPrimary">Download</button>
+              <button id="downloadBtn" type="button" class="buttonPrimary" disabled>Download</button>
             </div>
           </div>
         </section>
@@ -344,6 +345,15 @@
                 </span>
               </summary>
               <div class="info-shade-content">
+                <h3>3.0.1</h3>
+            <ul>
+              <li>Kept Indirect Evidence submission fail-closed after a failed paste even when the textbox is cleared, with clear guidance to paste valid data, click Reset Indirect Evidence, or uncheck Include Indirect Evidence.</li>
+              <li>Improved the Download Results controls so Download stays disabled until a format is selected, displays helpful format status text (including a note about Excel removing leading zeros in CSV files), and shows a clear dialog instead of failing silently if no format is chosen.</li>
+              <li>Added a modal backdrop overlay to confirmation and alert dialogs to prevent accidental clicks on controls behind an open dialog.</li>
+              <li>Hardened Admin and Indirect prerequisite parsers to accept course headings with or without trailing colons while enforcing uppercase course codes so Title Case lines are ignored, and made Faculty Indirect detection resilient if <code>[Experimental Service]</code> or the <code>INDIRECT PREQUISITES</code> label changes.</li>
+              <li>Fixed the 192&times;192 PWA manifest icon reference and added icons, favicons, and <code>LICENSE.txt</code> to the service-worker offline precache.</li>
+              <li>Cleaned up row color-coding logic, expanded regression coverage for UI controls and workflow integration, and added a Node CLI test runner (<code>node tests/runTests.mjs</code>).</li>
+            </ul>
                 <h3>3.0.0</h3>
             <ul>
               <li>Rebuilt roster, Prerequisite Checker, and Indirect Prerequisite Checker parsing around separate Faculty and Admin source formats.</li>

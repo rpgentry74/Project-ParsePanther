@@ -19,6 +19,7 @@ const baseState = {
   prerequisiteAccepted: true,
   indirectAccepted: false,
   indirectTextPresent: false,
+  indirectParseFailed: false,
 };
 
 function runWorkflowRulesTest() {
@@ -78,6 +79,32 @@ function runWorkflowRulesTest() {
     }),
     SUBMISSION_ACTIONS.INDIRECT_REQUIRES_REVIEW,
     'Failed Indirect parse must require review'
+  );
+
+  assertEqual(
+    evaluateSubmissionState({
+      ...baseState,
+      indirectSelected: true,
+      indirectTextPresent: false,
+      indirectParseFailed: true,
+      indirectAccepted: false,
+    }),
+    SUBMISSION_ACTIONS.INDIRECT_REQUIRES_REVIEW,
+    'Cleared failed Indirect parse must still require review'
+  );
+
+  assertEqual(
+    evaluateSubmissionState({
+      ...baseState,
+      prerequisiteSelected: false,
+      prerequisiteAccepted: false,
+      indirectSelected: true,
+      indirectTextPresent: false,
+      indirectParseFailed: true,
+      indirectAccepted: false,
+    }),
+    SUBMISSION_ACTIONS.INDIRECT_REQUIRES_REVIEW,
+    'Cleared failed Indirect-only parse must require review instead of reporting empty'
   );
 
   assertEqual(

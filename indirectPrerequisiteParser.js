@@ -21,9 +21,9 @@ export function detectIndirectPrerequisiteVariant(rawText) {
     );
 
   const hasFacultyPageTitle =
-    /^Indirect Prerequisite Checker \[Experimental Service\]\s*$/im.test(source);
+    /^Indirect Prerequisite Checker(?:\s+\[Experimental Service\])?\s*$/im.test(source);
   const hasFacultySectionLabel =
-    /^INDIRECT PREQUISITES\s*$/im.test(source);
+    /^INDIRECT PRE(?:RE)?QUISITES\s*$/im.test(source);
   const hasFacultyResultsHeading =
     /^LIST OF STUDENTS WHO HAVE COMPLETED THE PREREQUISITE COURSES INDIRECTLY\s*$/im.test(
       source

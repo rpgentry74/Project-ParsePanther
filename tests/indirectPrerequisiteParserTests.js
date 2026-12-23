@@ -111,6 +111,41 @@ A heading ParsePanther does not recognize
 Alpha\tAlex\t0123456\tFall 2025\t@ SCC
 `;
 
+const facultyNonExperimentalColonlessSample = `Sacramento City College Logo
+Indirect Prerequisite Checker
+Professor:\t \tDoe, Jane
+Course:\t \tHVAC 364: Electrical Controls
+Meetings:\t \t
+ \t1:00 am-\t1:00 am\t \tRoom Online 000 (LEC - 18489)
+Th\t \t6:00 pm-\t9:05 pm\t \tRoom Lab 116 (LAB - 18490)
+INDIRECT PREREQUISITES
+LIST OF STUDENTS WHO HAVE COMPLETED THE PREREQUISITE COURSES INDIRECTLY
+HVAC 256 (formerly MET 256)
+Alpha\tAlex\t0123456\tFall 2025\t@ SCC
+HVAC 360 (formerly MET 255, MET 360)
+Beta\tBailey\t2234567\tSpring 2026\t@ SCC
+Fall 2026
+`;
+
+const adminColonlessSample = `Admin Class List
+Indirect Prerequisite Checker
+Course:
+HVAC 364: Electrical Controls
+Professor:
+Doe, Jane
+Meetings:
+  \t 1:00 am - 1:00 am \t Online 000 \t LEC (18489)
+ Th \t 6:00 pm - 9:05 pm \t Lab 116 \t LAB (18490)
+Indirect Prerequisites:
+List of students who have completed the HVAC 364 prerequisite courses indirectly
+HVAC 256 (formerly MET 256)
+Last Name\tFirst Name\tStudent ID\tTerm Completed\tCollege
+Alpha\tAlex\t0123456\tFall 2025\t@ SCC
+HVAC 360 (formerly MET 255, MET 360)
+Last Name\tFirst Name\tStudent ID\tTerm Completed\tCollege
+Beta\tBailey\t2234567\tSpring 2026\t@ SCC
+`;
+
 function assertEqual(actual, expected, message) {
   if (actual !== expected) {
     throw new Error(`${message}: expected "${expected}", received "${actual}"`);
@@ -248,6 +283,74 @@ function runFailClosedTest() {
   );
 }
 
+function runFacultyNonExperimentalColonlessTest() {
+  assertEqual(
+    detectIndirectPrerequisiteVariant(facultyNonExperimentalColonlessSample),
+    'faculty',
+    'Non-experimental Faculty indirect detection failed'
+  );
+
+  const result = parseIndirectPrerequisiteText(facultyNonExperimentalColonlessSample);
+
+  assert(result.ok, result.message || 'Non-experimental Faculty indirect parsing failed');
+  assertEqual(
+    result.data.prerequisiteCourses['HVAC 256'][0],
+    '0123456',
+    'Faculty colon-less indirect student ID was not preserved'
+  );
+  assertEqual(
+    result.data.courseAliases['HVAC 256'][0],
+    'MET 256',
+    'Faculty colon-less indirect alias was not captured'
+  );
+  assertEqual(
+    result.data.prerequisiteCourses['HVAC 360'][0],
+    '2234567',
+    'Faculty colon-less multi-alias course student ID was not preserved'
+  );
+  assertEqual(
+    result.data.courseAliases['HVAC 360'][1],
+    'MET 360',
+    'Faculty colon-less second alias was not captured'
+  );
+  assert(
+    !Object.prototype.hasOwnProperty.call(result.data.prerequisiteCourses, 'FALL 2026'),
+    'Title Case standalone line must not be treated as a Faculty indirect course header'
+  );
+}
+
+function runAdminColonlessTest() {
+  assertEqual(
+    detectIndirectPrerequisiteVariant(adminColonlessSample),
+    'admin',
+    'Admin colon-less indirect detection failed'
+  );
+
+  const result = parseIndirectPrerequisiteText(adminColonlessSample);
+
+  assert(result.ok, result.message || 'Admin colon-less indirect parsing failed');
+  assertEqual(
+    result.data.prerequisiteCourses['HVAC 256'][0],
+    '0123456',
+    'Admin colon-less indirect student ID was not preserved'
+  );
+  assertEqual(
+    result.data.courseAliases['HVAC 256'][0],
+    'MET 256',
+    'Admin colon-less indirect alias was not captured'
+  );
+  assertEqual(
+    result.data.prerequisiteCourses['HVAC 360'][0],
+    '2234567',
+    'Admin colon-less multi-alias course student ID was not preserved'
+  );
+  assertEqual(
+    result.data.courseAliases['HVAC 360'][1],
+    'MET 360',
+    'Admin colon-less second alias was not captured'
+  );
+}
+
 const output = document.getElementById('testResults');
 
 try {
@@ -256,6 +359,8 @@ try {
   runAdminCcnTargetTest();
   runUnsupportedIndirectCourseBlockFailClosedTest();
   runFailClosedTest();
+  runFacultyNonExperimentalColonlessTest();
+  runAdminColonlessTest();
 
   output.textContent = 'All indirect prerequisite parser tests passed.';
   output.dataset.status = 'passed';

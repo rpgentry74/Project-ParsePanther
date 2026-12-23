@@ -4,6 +4,7 @@ import { colorCodeCells } from './colorCodeCells.js';
 import { buildResultsModel } from './resultsModel.js';
 import { escapeHTML } from './htmlUtils.js';
 import { initializeResultsInteractions } from './resultsInteractions.js';
+import { syncDownloadControls } from './generateSpreadsheetFile.js';
 
 function buildCourseHeader(
   courseName,
@@ -177,6 +178,7 @@ export function generateHTMLTable() {
 
     const outputDiv = document.getElementById('output');
     outputDiv.innerHTML = outputHTML;
+    syncDownloadControls();
     return outputHTML;
   }
 
@@ -324,6 +326,7 @@ export function generateHTMLTable() {
   rows.forEach(colorCodeCells);
 
   initializeResultsInteractions();
+  syncDownloadControls();
 
   return outputHTML;
 }
